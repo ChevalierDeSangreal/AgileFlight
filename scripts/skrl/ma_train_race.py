@@ -85,8 +85,12 @@ import os
 import random
 from datetime import datetime
 
+# Add project root directory to Python path to enable src module import
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+sys.path.insert(0, project_root)
+
 # Add third_parties directory to Python path to use local skrl
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../src/third_parties"))
+sys.path.insert(0, os.path.join(project_root, "src/third_parties"))
 
 import skrl
 from packaging import version
@@ -122,7 +126,8 @@ from isaaclab.envs import (
 )
 from isaaclab.utils.assets import retrieve_file_path
 from isaaclab.utils.dict import print_dict
-from isaaclab.utils.io import dump_pickle, dump_yaml
+from isaaclab.utils.io import dump_yaml
+import pickle
 
 from isaaclab_rl.skrl import SkrlVecEnvWrapper
 
@@ -211,8 +216,13 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     # dump the configuration into log-directory
     dump_yaml(os.path.join(log_dir, "params", "env.yaml"), env_cfg)
     dump_yaml(os.path.join(log_dir, "params", "agent.yaml"), agent_cfg)
-    dump_pickle(os.path.join(log_dir, "params", "env.pkl"), env_cfg)
-    dump_pickle(os.path.join(log_dir, "params", "agent.pkl"), agent_cfg)
+    
+    # Save pickle files manually (dump_pickle was removed from IsaacLab)
+    os.makedirs(os.path.join(log_dir, "params"), exist_ok=True)
+    with open(os.path.join(log_dir, "params", "env.pkl"), 'wb') as f:
+        pickle.dump(env_cfg, f)
+    with open(os.path.join(log_dir, "params", "agent.pkl"), 'wb') as f:
+        pickle.dump(agent_cfg, f)
 
     # get checkpoint path (to resume training)
     resume_path = retrieve_file_path(args_cli.checkpoint) if args_cli.checkpoint else None

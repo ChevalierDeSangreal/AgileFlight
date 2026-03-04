@@ -85,8 +85,12 @@ import time
 import torch
 import yaml
 
+# Add project root directory to Python path to enable src module import
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+sys.path.insert(0, project_root)
+
 # Add third_parties directory to Python path to use local skrl
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../src/third_parties"))
+sys.path.insert(0, os.path.join(project_root, "src/third_parties"))
 
 import skrl
 from packaging import version
